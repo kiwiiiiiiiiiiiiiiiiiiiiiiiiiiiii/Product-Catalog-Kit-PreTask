@@ -19,12 +19,12 @@ python -m venv .venv
 First run downloads the `sentence-transformers/all-MiniLM-L6-v2` embedding
 model (~80 MB) from Hugging Face and caches it locally.
 
-Create `.env` (git-ignored) with an OpenAI-compatible chat model:
+Create `.env` (git-ignored) with an OpenAI-compatible chat model. The demo transcripts were recorded with Groq's free tier:
 
 ```env
-OPENAI_API_KEY=sk-...
-OPENAI_BASE_URL=https://api.deepseek.com
-AGENT_MODEL=deepseek-chat
+OPENAI_API_KEY=gsk_...
+OPENAI_BASE_URL=https://api.groq.com/openai/v1
+AGENT_MODEL=openai/gpt-oss-120b
 ```
 
 ## Run

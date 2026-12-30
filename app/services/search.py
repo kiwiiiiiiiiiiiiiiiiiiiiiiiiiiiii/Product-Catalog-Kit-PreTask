@@ -18,7 +18,7 @@ from sentence_transformers import SentenceTransformer
 
 from app.services.catalog_adapter import CatalogAPI, get_api
 
-# -- scoring knobs (v1; one tuning change comes after the first eval) --------
+# -- scoring knobs (v2 after the one tuning change; v1 is in git history) ----
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 SEM_WEIGHT = 0.65
 KW_WEIGHT = 0.35

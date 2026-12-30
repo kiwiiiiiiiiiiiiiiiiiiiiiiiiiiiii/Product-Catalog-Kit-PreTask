@@ -35,7 +35,7 @@ def add_to_shortlist(
     tool_call_id: Annotated[str, InjectedToolCallId] = "",
     state: Annotated[dict[str, Any], InjectedState] = None,
 ) -> Command:
-    """Add a product (from the latest search results) to the shortlist.
+    """Add a product returned by an earlier search or product-details call.
 
     quantity must be a positive whole number. Set replace=True only when the
     user explicitly asks to clear the shortlist first.
@@ -50,12 +50,15 @@ def add_to_shortlist(
 
     product_id = (product_id or "").strip()
     candidates: list[str] = list(state.get("candidates") or [])
-    if candidates and product_id not in candidates:
-        return _err(
-            tool_call_id,
-            f'Product id "{product_id}" was not among the latest search results, so it cannot be added. Choose one of: {", ".join(candidates)} or search again.',
-            status="unknown_product",
-        )
+    if product_id not in candidates:
+        if candidates:
+            message = (
+                f'Product id "{product_id}" has not been returned by a search in this conversation, '
+                f'so it cannot be added. Choose one of: {", ".join(candidates)} or search again.'
+            )
+        else:
+            message = f'Product id "{product_id}" has not been returned by a search yet. Search for the product first.'
+        return _err(tool_call_id, message, status="unknown_product")
 
     try:
         row = get_api().get_product(product_id)

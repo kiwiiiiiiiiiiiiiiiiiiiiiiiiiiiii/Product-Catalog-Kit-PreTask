@@ -46,6 +46,6 @@ class AgentState(TypedDict):
     messages: Annotated[list, add_messages]
     selected_product: Optional[dict[str, Any]]
     shortlist: Annotated[Optional[list[dict[str, Any]]], add_shortlist_items]
-    # Ids from the latest search, so clarification picks resolve to real ids
-    # and add_to_shortlist can reject ids search never returned.
+    # Ids returned by search/details in this session, so clarification picks
+    # resolve to real ids and add_to_shortlist rejects ids search never returned.
     candidates: Optional[list[str]]

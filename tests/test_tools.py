@@ -54,6 +54,25 @@ def test_add_to_shortlist_rejects_invented_id():
     assert body["status"] == "unknown_product" and "shortlist" not in cmd.update
 
 
+def test_add_to_shortlist_requires_a_search_even_in_a_fresh_session():
+    cmd = add_to_shortlist.func(product_id="P-0001", quantity=1, tool_call_id="c1", state={})
+    body = json.loads(cmd.update["messages"][0].content)
+    assert body["status"] == "unknown_product" and "shortlist" not in cmd.update
+
+
+def test_search_remembers_ids_across_batch_searches():
+    first = search_products.func(query="FST-HB-M12X50", tool_call_id="c1", state={})
+    state = {"candidates": first.update["candidates"]}
+    second = search_products.func(query="CBL-PVC-25", tool_call_id="c2", state=state)
+    assert second.update["candidates"] == ["P-0001", "P-0011"]
+    # Both products can now be added in one turn.
+    state["candidates"] = second.update["candidates"]
+    state["shortlist"] = []
+    for pid, qty in (("P-0001", 5), ("P-0011", 3)):
+        cmd = add_to_shortlist.func(product_id=pid, quantity=qty, tool_call_id=f"a{pid}", state=state)
+        assert json.loads(cmd.update["messages"][0].content)["status"] == "added"
+
+
 def test_add_to_shortlist_merges_quantities_across_turns():
     state = {"candidates": ["P-0001"], "shortlist": [{"id": "P-0001", "quantity": 2}]}
     cmd = add_to_shortlist.func(product_id="P-0001", quantity=3, tool_call_id="c1", state=state)

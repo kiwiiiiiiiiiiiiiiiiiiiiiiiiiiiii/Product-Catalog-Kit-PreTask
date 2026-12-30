@@ -29,6 +29,15 @@ def _reply(tool_call_id: str, payload: dict[str, Any], state_update: dict[str, A
     return Command(update=update)
 
 
+def _remember(state: dict[str, Any] | None, ids: list[str]) -> list[str]:
+    """Keep every id seen this session so batch searches do not evict each other."""
+    seen = list((state or {}).get("candidates") or [])
+    for pid in ids:
+        if pid not in seen:
+            seen.append(pid)
+    return seen
+
+
 @tool
 def search_products(
     query: str,
@@ -54,7 +63,7 @@ def search_products(
         return _reply(
             tool_call_id,
             payload,
-            {"selected_product": product_details(row), "candidates": [row["id"]]},
+            {"selected_product": product_details(row), "candidates": _remember(state, [row["id"]])},
         )
 
     if outcome.status == "needs_clarification":
@@ -65,11 +74,11 @@ def search_products(
             "options": options,
             "message": "Present the question and these options to the user exactly as returned. Do not add your own questions. When the user picks one, call get_product_details with its id.",
         }
-        return _reply(tool_call_id, payload, {"candidates": [o["id"] for o in options]})
+        return _reply(tool_call_id, payload, {"candidates": _remember(state, [o["id"] for o in options])})
 
     payload = {
         "status": "no_results",
         "message": f'No products matched "{query}". Tell the user and offer these alternatives.',
         "suggestions": outcome.suggestions or [],
     }
-    return _reply(tool_call_id, payload, {"candidates": []})
+    return _reply(tool_call_id, payload, {"candidates": _remember(state, [])})

@@ -47,9 +47,13 @@ The one change: split the exact-match bonus from a single `+0.15` into code exac
 
 ## 4. What stops add_to_shortlist using an invented product_id?
 
-**The tool schema alone stops nothing.** The LLM can emit any string as `product_id`; only our prompt says to use ids from tool results. Three guards narrow the hole: (a) `add_to_shortlist` requires the id to be in `state["candidates"]` — the ids returned by the latest `search_products` or `get_product_details` — and returns `unknown_product` otherwise; (b) the id must resolve in the catalog, so `P-9999` is rejected; (c) `candidates` is cleared/rewritten by each search, so old or invented ids expire.
+**The tool schema alone stops nothing.** The LLM can emit any string as `product_id`; only our prompt says to use ids from tool results. Three layers stop invented ids:
 
-The hole is not fully plugged. If `add_to_shortlist` is called before any search, `candidates` is empty for that fresh session and the membership check is skipped, leaving only the catalog check — a real but unintended id would be accepted. And validation only checks **provenance, not intent**: the model can still pick the wrong one of the five valid candidates, or pass a valid id it saw earlier. A stricter design would persist all seen ids per session, require a candidate match always, and log mismatches. The batch demo showed this boundary in practice: the model searched both products before adding, the second search replaced `candidates`, the first `add_to_shortlist` was rejected with `unknown_product`, and the agent recovered by re-searching and then added both correctly.
+- `add_to_shortlist` requires the id to be in `state["candidates"]` and returns `unknown_product` otherwise. `candidates` starts empty and only grows from ids actually returned by `search_products` or `get_product_details` in this session, so a fresh session rejects every add until a search runs. Later searches add to the list rather than replacing it, which is why a batch like "5 of A and 3 of B" works after both searches.
+- The id must also resolve in the catalog lookup, so a made-up id fails even if something slips past the membership check.
+- `add_to_shortlist` returns a tool error with no shortlist update, so the bad id never reaches the reducer or the state.
+
+What remains unsolvable at the tool layer is **intent, not provenance**: the model can still pick the wrong one of the valid ids that search returned, or pass a valid id the user saw earlier in the conversation. The tool can prove the id came from a search; it cannot prove the model picked the right row. Catching that needs a confirmation step before adding, or logging and auditing mismatches.
 
 ## 5. One thing I would improve with more time
 
