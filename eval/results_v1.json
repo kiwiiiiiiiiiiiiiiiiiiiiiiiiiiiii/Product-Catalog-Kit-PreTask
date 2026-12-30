@@ -1,0 +1,178 @@
+{
+  "label": "v1",
+  "top1_accuracy": "16/20",
+  "top1_hits": 16,
+  "total": 20,
+  "auto_selected": 7,
+  "auto_selected_correct": 6,
+  "needs_clarification": 13,
+  "no_results": 0,
+  "failing_queries": [
+    "TORQMAX",
+    "elcb",
+    "rust loosener can",
+    "dynabolt"
+  ],
+  "rows": [
+    {
+      "query": "hex bolt m12 50",
+      "expected_id": "P-0001",
+      "top_id": "P-0001",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.8397
+    },
+    {
+      "query": "FST-HB-M12X50",
+      "expected_id": "P-0001",
+      "top_id": "P-0001",
+      "top1_hit": true,
+      "status": "auto_selected",
+      "top_score": 0.834
+    },
+    {
+      "query": "18 watt led panel",
+      "expected_id": "P-0032",
+      "top_id": "P-0032",
+      "top1_hit": true,
+      "status": "auto_selected",
+      "top_score": 0.7646
+    },
+    {
+      "query": "heavy duty galvanised hex bolt m12",
+      "expected_id": "P-0002",
+      "top_id": "P-0002",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.7452
+    },
+    {
+      "query": "CBL-PVC-25",
+      "expected_id": "P-0011",
+      "top_id": "P-0011",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.8313
+    },
+    {
+      "query": "mcb 63 amp c curve",
+      "expected_id": "P-0024",
+      "top_id": "P-0024",
+      "top1_hit": true,
+      "status": "auto_selected",
+      "top_score": 0.7845
+    },
+    {
+      "query": "armoured cable 6mm",
+      "expected_id": "P-0022",
+      "top_id": "P-0022",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.8002
+    },
+    {
+      "query": "brass cable gland pg16",
+      "expected_id": "P-0018",
+      "top_id": "P-0018",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.8495
+    },
+    {
+      "query": "TORQMAX",
+      "expected_id": "P-0043",
+      "top_id": "P-0042",
+      "top1_hit": false,
+      "status": "auto_selected",
+      "top_score": 0.8154
+    },
+    {
+      "query": "wd40",
+      "expected_id": "P-0055",
+      "top_id": "P-0055",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.2742
+    },
+    {
+      "query": "elcb",
+      "expected_id": "P-0026",
+      "top_id": "P-0015",
+      "top1_hit": false,
+      "status": "needs_clarification",
+      "top_score": 0.2337
+    },
+    {
+      "query": "hard hat with vents",
+      "expected_id": "P-0049",
+      "top_id": "P-0049",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.343
+    },
+    {
+      "query": "rust loosener can",
+      "expected_id": "P-0055",
+      "top_id": "P-0005",
+      "top1_hit": false,
+      "status": "needs_clarification",
+      "top_score": 0.1881
+    },
+    {
+      "query": "disposable hand protection",
+      "expected_id": "P-0050",
+      "top_id": "P-0050",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.2805
+    },
+    {
+      "query": "fluorescent worker jacket",
+      "expected_id": "P-0052",
+      "top_id": "P-0052",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.2338
+    },
+    {
+      "query": "spike arrestor for switchboard",
+      "expected_id": "P-0029",
+      "top_id": "P-0029",
+      "top1_hit": true,
+      "status": "needs_clarification",
+      "top_score": 0.2708
+    },
+    {
+      "query": "dynabolt",
+      "expected_id": "P-0007",
+      "top_id": "P-0043",
+      "top1_hit": false,
+      "status": "needs_clarification",
+      "top_score": 0.1609
+    },
+    {
+      "query": "tape measure 5m",
+      "expected_id": "P-0041",
+      "top_id": "P-0041",
+      "top1_hit": true,
+      "status": "auto_selected",
+      "top_score": 0.7854
+    },
+    {
+      "query": "8 way distribution board",
+      "expected_id": "P-0028",
+      "top_id": "P-0028",
+      "top1_hit": true,
+      "status": "auto_selected",
+      "top_score": 0.8417
+    },
+    {
+      "query": "steel toe boots size 7",
+      "expected_id": "P-0053",
+      "top_id": "P-0053",
+      "top1_hit": true,
+      "status": "auto_selected",
+      "top_score": 0.7987
+    }
+  ]
+}
