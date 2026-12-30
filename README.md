@@ -71,6 +71,15 @@ docs/write-up.md         one-to-two page write-up
 demo/                    transcripts / recordings
 ```
 
+## Demo transcripts
+
+Recorded with Groq `openai/gpt-oss-120b` through `python -m app.cli`:
+
+- `demo/01_ambiguous_search.md` — ambiguous search -> clarification -> selection -> quantity
+- `demo/02_state_shortlist_merge.md` — adds across turns, quantities merge (2 + 3 = 5), view shortlist
+- `demo/03_error_invalid_quantity.md` — invalid quantity and unknown product id handled gracefully
+- `demo/04_bonus_batch_add.md` — bonus: 5 of A and 3 of B in one turn
+
 ## Results
 
 - Kit keyword baseline: **10/20**

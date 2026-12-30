@@ -36,6 +36,7 @@ def get_model() -> Any:
         temperature=0,
         api_key=os.getenv("OPENAI_API_KEY"),
         base_url=os.getenv("OPENAI_BASE_URL") or None,
+        max_retries=5,  # free tiers answer 429 when tokens-per-minute run out
     )
 
 

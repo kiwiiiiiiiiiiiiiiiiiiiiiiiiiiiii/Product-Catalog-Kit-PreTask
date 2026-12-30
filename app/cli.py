@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
@@ -15,6 +16,11 @@ from app.agent.graph import build_agent, initial_session_state
 
 
 async def run() -> int:
+    # Windows consoles default to cp1252; model replies can contain Unicode spaces.
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
     agent = build_agent(checkpointer=InMemorySaver())
     config = {"configurable": {"thread_id": "cli"}}
     history: list = []
