@@ -26,8 +26,12 @@ def test_no_results_is_friendly():
         assert out.suggestions
 
 
-def test_eval_top1_accuracy_is_16_of_20():
+def test_eval_top1_accuracy_is_17_of_20():
     queries = json.loads((ROOT / "eval" / "queries.json").read_text(encoding="utf-8"))
     engine = get_search()
     hits = [engine.search(q["query"]).top.row["id"] == q["expected_id"] for q in queries]
-    assert sum(hits) == 16, [q["query"] for q, h in zip(queries, hits) if not h]
+    assert sum(hits) == 17, [q["query"] for q, h in zip(queries, hits) if not h]
+
+def test_torqmax_auto_selects_code_match_over_name_match():
+    out = get_search().search("TORQMAX")
+    assert out.status == "auto_selected" and out.top.row["id"] == "P-0043"

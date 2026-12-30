@@ -22,7 +22,8 @@ from app.services.catalog_adapter import CatalogAPI, get_api
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 SEM_WEIGHT = 0.65
 KW_WEIGHT = 0.35
-EXACT_BONUS = 0.15          # v1: query equals the code OR the name
+CODE_EXACT_BONUS = 0.30     # v2: exact SKU/code outranks exact name
+NAME_EXACT_BONUS = 0.08
 BOTH_BONUS = 0.10
 AUTO_THRESHOLD = 0.72
 MARGIN = 0.08
@@ -88,17 +89,18 @@ class HybridSearch:
         qv = self._model.encode([query], normalize_embeddings=True, show_progress_bar=False)[0]
         return [float(x) for x in (self._matrix @ qv)]
 
-    def _keyword_score(self, query: str, idx: int) -> tuple[float, bool]:
+    def _keyword_score(self, query: str, idx: int) -> tuple[float, str | None]:
         q = query.strip().lower()
         q_norm = _norm_code(query)
         q_tokens = _tokens(query)
         doc = self._kw_docs[idx]
         if not q_tokens and not q_norm:
-            return 0.0, False
+            return 0.0, None
 
-        exact = bool(q) and (q == doc["name"] or (q_norm and q_norm == doc["code"]))
-        if exact:
-            return 1.0, True
+        if q_norm and q_norm == doc["code"]:
+            return 1.0, "code"
+        if q == doc["name"]:
+            return 1.0, "name"
 
         sub = 0.0
         if q and q in doc["name"]:
@@ -106,7 +108,7 @@ class HybridSearch:
         if q_norm and len(q_norm) >= 3 and q_norm in doc["code"]:
             sub = max(sub, 0.85)
         coverage = len(q_tokens & doc["tokens"]) / len(q_tokens) if q_tokens else 0.0
-        return max(sub, coverage), False
+        return max(sub, coverage), None
 
     # -- merge ------------------------------------------------------------
 
@@ -117,13 +119,15 @@ class HybridSearch:
             kw, exact = self._keyword_score(query, idx)
             s = sem[idx]
             score = SEM_WEIGHT * s + KW_WEIGHT * kw
-            if exact:
-                score += EXACT_BONUS
+            if exact == "code":
+                score += CODE_EXACT_BONUS
+            elif exact == "name":
+                score += NAME_EXACT_BONUS
             elif s >= SEM_HIT and kw >= KW_HIT:
                 score += BOTH_BONUS
             score = min(1.0, score)
             if score >= MIN_CANDIDATE_SCORE:
-                hits.append(Hit(row=row, score=round(score, 4), semantic=round(s, 4), keyword=round(kw, 4), exact=exact))
+                hits.append(Hit(row=row, score=round(score, 4), semantic=round(s, 4), keyword=round(kw, 4), exact=bool(exact)))
         hits.sort(key=lambda h: (-h.score, -h.keyword, h.row["id"]))
         return hits
 
