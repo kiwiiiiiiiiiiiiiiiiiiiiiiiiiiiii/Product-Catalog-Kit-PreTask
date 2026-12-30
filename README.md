@@ -24,8 +24,12 @@ Create `.env` (git-ignored) with an OpenAI-compatible chat model. The demo trans
 ```env
 OPENAI_API_KEY=gsk_...
 OPENAI_BASE_URL=https://api.groq.com/openai/v1
-AGENT_MODEL=openai/gpt-oss-120b
+AGENT_MODEL=openai/gpt-oss-20b
 ```
+
+`openai/gpt-oss-120b` also works if your quota allows. Free tiers enforce
+requests-per-minute/day limits; on a `429` wait for the reset or switch
+`AGENT_MODEL`. The client also retries transient `429`s automatically.
 
 ## Run
 

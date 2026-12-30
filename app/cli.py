@@ -7,30 +7,62 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.panel import Panel
+from rich.prompt import Prompt
+from rich.text import Text
 
 from app.agent.graph import build_agent, initial_session_state
 
+console = Console()
+
+
+def _display_args(args: dict) -> str:
+    """Show only real tool args; some models emit an empty-string key for no-arg tools."""
+    return json.dumps({key: value for key, value in args.items() if key}, ensure_ascii=False)
+
 
 async def run() -> int:
-    # Windows consoles default to cp1252; model replies can contain Unicode spaces.
+    # Windows consoles default to cp1252; keep output UTF-8 even when piped.
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except (AttributeError, ValueError):
         pass
+    # Keep long tool traces on one line when captured to a transcript file.
+    console.soft_wrap = not console.is_terminal
+
     agent = build_agent(checkpointer=InMemorySaver())
+    model_name = os.getenv("AGENT_MODEL", "gpt-4o-mini")
     config = {"configurable": {"thread_id": "cli"}}
     history: list = []
-    print("Product catalog agent. Type 'exit' to quit.\n")
+
+    console.print(
+        Panel.fit(
+            "[bold cyan]Product Catalog Agent[/bold cyan]\n"
+            "[dim]Hybrid search · quantity-merged shortlist · multi-turn memory[/dim]",
+            border_style="cyan",
+            padding=(0, 2),
+        )
+    )
+    console.print(
+        f"[dim]Model[/dim] [bold]{model_name}[/bold]  ·  "
+        "[dim]Type[/dim] [bold]exit[/bold] [dim]to quit[/dim]\n"
+    )
+
     while True:
         try:
-            user = input("You: ").strip()
+            user = Prompt.ask("[bold green]You[/bold green]").strip()
         except (EOFError, KeyboardInterrupt):
-            print()
+            console.print()
             return 0
+        if not console.is_terminal:
+            console.print()
         if not user:
             continue
         if user.lower() in {"exit", "quit"}:
@@ -39,19 +71,29 @@ async def run() -> int:
         turn_input: dict = {"messages": [{"role": "user", "content": user}]}
         if not history:
             turn_input.update(initial_session_state())
-        result = await agent.ainvoke(turn_input, config=config)
+
+        if console.is_terminal:
+            with console.status("[cyan]Thinking…[/cyan]", spinner="dots"):
+                result = await agent.ainvoke(turn_input, config=config)
+        else:
+            result = await agent.ainvoke(turn_input, config=config)
+
         messages = result["messages"]
         for msg in messages[len(history):]:
             if isinstance(msg, AIMessage):
                 for call in msg.tool_calls or []:
-                    print(f"  -> tool {call['name']}({json.dumps(call['args'], ensure_ascii=False)})")
+                    console.print(Text(f"  → tool {call['name']}({_display_args(call['args'])})", style="magenta"))
                 if msg.content:
-                    print(f"Agent: {msg.content}")
+                    if console.is_terminal:
+                        console.print(Markdown(msg.content))
+                    else:
+                        console.print(Text(msg.content))
             elif isinstance(msg, ToolMessage):
                 text = msg.content if isinstance(msg.content, str) else json.dumps(msg.content, ensure_ascii=False)
-                print(f"  <- {msg.name}: {text[:300]}{'...' if len(text) > 300 else ''}")
+                preview = text[:300] + ("…" if len(text) > 300 else "")
+                console.print(Text(f"  ← {msg.name}: {preview}", style="dim"))
         history = messages
-        print()
+        console.print()
 
 
 if __name__ == "__main__":
